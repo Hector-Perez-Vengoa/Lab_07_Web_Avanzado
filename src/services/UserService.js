@@ -14,6 +14,11 @@ class UserService {
             id: user._id,
             email: user.email,
             name: user.name,
+            lastName: user.lastName,
+            phoneNumer: user.phoneNumer,
+            birthdate: user.birthdate,
+            url_profile: user.url_profile,
+            adress: user.adress,
             roles: user.roles.map(r => r.name)
         };
     }

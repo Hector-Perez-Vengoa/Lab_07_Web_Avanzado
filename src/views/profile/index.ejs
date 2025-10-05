@@ -1,0 +1,19 @@
+<%- include('../layouts/main', { title: title, body: `
+  <div class='row'>
+    <div class='col s12 m8 offset-m2'>
+      <h4>Mi cuenta</h4>
+      <pre id='me' class='grey lighten-4' style='padding:1rem;'></pre>
+      <!-- Placeholder para edición futura -->
+    </div>
+  </div>
+  <script>
+    const token = sessionStorage.getItem('token');
+    if (!token) location.href = '/signin';
+    fetch('/api/users/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        document.getElementById('me').textContent = JSON.stringify(data, null, 2);
+      })
+      .catch(() => M.toast({ html: 'No se pudo cargar tu perfil' }));
+  </script>
+` }) %>

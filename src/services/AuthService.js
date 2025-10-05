@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import userRepository from '../repositories/UserRepository.js';
 import roleRepository from '../repositories/RoleRepository.js';
 class AuthService {
-    async signUp({ email, password, name, roles = ['user'] }) {
+    async signUp({ email, password, name, lastName, phoneNumber, birthdate, roles = ['user'] }) {
         const existing = await userRepository.findByEmail(email);
         if (existing) {
             const err = new Error('El email ya se encuentra en uso');
@@ -20,7 +20,18 @@ class AuthService {
             if (!roleDoc) roleDoc = await roleRepository.create({ name: r });
             roleDocs.push(roleDoc._id);
         }
-        const user = await userRepository.create({ email, password: hashed, name, roles: roleDocs });
+        // Mapear y normalizar campos extra
+        const userPayload = {
+            email,
+            password: hashed,
+            name,
+            lastName,
+            // El modelo usa 'phoneNumer' (respetamos el nombre exacto solicitado)
+            phoneNumer: phoneNumber,
+            birthdate: birthdate ? new Date(birthdate) : undefined,
+            roles: roleDocs
+        };
+        const user = await userRepository.create(userPayload);
         return {
             id: user._id,
             email: user.email,
@@ -49,7 +60,6 @@ class AuthService {
                 expiresIn: process.env.JWT_EXPIRES_IN || '1h'
             }
         );
-        // console.log("Verify:", jwt.verify(token, process.env.JWT_SECRET));
         return { token };
     }
 }

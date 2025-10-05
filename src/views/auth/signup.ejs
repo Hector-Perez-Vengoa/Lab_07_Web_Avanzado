@@ -1,0 +1,76 @@
+<%- include('../layouts/main', { title: title, body: `
+  <div class='row'>
+    <div class='col s12 m8 offset-m2'>
+      <div class='card'>
+        <div class='card-content'>
+          <span class='card-title'>Registro</span>
+          <form id='formSignUp'>
+            <div class='row'>
+              <div class='input-field col s12 m6'>
+                <input id='name' type='text' class='validate' required />
+                <label for='name'>Nombre</label>
+              </div>
+              <div class='input-field col s12 m6'>
+                <input id='lastName' type='text' class='validate' required />
+                <label for='lastName'>Apellidos</label>
+              </div>
+            </div>
+            <div class='row'>
+              <div class='input-field col s12 m6'>
+                <input id='phoneNumber' type='tel' class='validate' required />
+                <label for='phoneNumber'>Teléfono</label>
+              </div>
+              <div class='input-field col s12 m6'>
+                <input id='birthdate' type='date' required />
+                <label for='birthdate' class='active'>Fecha de nacimiento</label>
+              </div>
+            </div>
+            <div class='row'>
+              <div class='input-field col s12 m6'>
+                <input id='email' type='email' class='validate' required />
+                <label for='email'>Email</label>
+              </div>
+              <div class='input-field col s12 m6'>
+                <input id='password' type='password' class='validate' required minlength='8' pattern='(?=.*[A-Z])(?=.*\\\d)(?=.*[#$%&*@]).{8,}' />
+                <label for='password'>Password</label>
+                <span class='helper-text' data-error='Mín. 8, 1 mayúscula, 1 dígito, 1 especial (#$%&*@)'>Debe cumplir las reglas</span>
+              </div>
+            </div>
+            <button class='btn waves-effect waves-light teal' type='submit'>Registrarme</button>
+            <a class='btn-flat' href='/signin'>Ya tengo cuenta</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_BASE = '/api';
+    document.getElementById('formSignUp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        phoneNumber: document.getElementById('phoneNumber').value.trim(),
+        birthdate: document.getElementById('birthdate').value,
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        roles: ['user']
+      };
+      try {
+        const res = await fetch(API_BASE + '/auth/signUp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          return M.toast({ html: err.message || 'Error al registrarse' });
+        }
+        M.toast({ html: 'Registro exitoso. Inicia sesión.' });
+        location.href = '/signin';
+      } catch (error) {
+        M.toast({ html: 'Error de red' });
+      }
+    });
+  </script>
+` }) %>

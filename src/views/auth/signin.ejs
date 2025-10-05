@@ -1,0 +1,53 @@
+<%- include('../layouts/main', { title: title, body: `
+  <div class='row'>
+    <div class='col s12 m6 offset-m3'>
+      <div class='card'>
+        <div class='card-content'>
+          <span class='card-title'>Iniciar sesión</span>
+          <form id='formSignIn'>
+            <div class='input-field'>
+              <input id='email' type='email' class='validate' required />
+              <label for='email'>Email</label>
+            </div>
+            <div class='input-field'>
+              <input id='password' type='password' class='validate' required minlength='8' />
+              <label for='password'>Password</label>
+            </div>
+            <button class='btn waves-effect waves-light teal' type='submit'>Entrar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_BASE = '/api';
+    document.getElementById('formSignIn').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      try {
+        const res = await fetch(API_BASE + '/auth/signIn', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          return M.toast({ html: err.message || 'Error al iniciar sesión' });
+        }
+        const { token } = await res.json();
+        sessionStorage.setItem('token', token);
+        // Decodificar payload para obtener roles y decidir redirección
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const roles = payload.roles || [];
+        if (roles.includes('admin')) {
+          location.href = '/admin';
+        } else {
+          location.href = '/dashboard';
+        }
+      } catch (error) {
+        M.toast({ html: 'Error de red' });
+      }
+    });
+  </script>
+` }) %>

@@ -1,0 +1,75 @@
+<%- include('../layouts/main', { title: title, body: `
+  <div class='row'>
+    <div class='col s12'>
+      <h4>Dashboard de Administrador</h4>
+      <table class='striped responsive-table highlight'>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Registrado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id='usersTable'></tbody>
+      </table>
+    </div>
+  </div>
+  <!-- Modal Detalle Usuario -->
+  <div id='userModal' class='modal'>
+    <div class='modal-content'>
+      <h5 id='modalFullName'>Detalle de usuario</h5>
+      <ul class='collection'>
+        <li class='collection-item'><b>Email:</b> <span id='modalEmail'></span></li>
+        <li class='collection-item'><b>Roles:</b> <span id='modalRoles'></span></li>
+        <li class='collection-item'><b>Registrado:</b> <span id='modalCreated'></span></li>
+      </ul>
+    </div>
+    <div class='modal-footer'>
+      <a href='#!' class='modal-close btn-flat'>Cerrar</a>
+    </div>
+  </div>
+  <script>
+    const token = sessionStorage.getItem('token');
+    if (!token) location.href = '/signin';
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const roles = payload.roles || [];
+    if (!roles.includes('admin')) {
+      location.href = '/403';
+    }
+    fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(users => {
+        const tbody = document.getElementById('usersTable');
+        tbody.innerHTML = users.map(function(u, idx){
+          var fullName = (u.name || '') + ' ' + (u.lastName || '');
+          var roles = (u.roles || []).map(function(r){ return r.name || r; }).join(', ');
+          var created = new Date(u.createdAt || u.created_at || Date.now()).toLocaleString();
+          return '<tr>' +
+                   '<td>' + fullName + '</td>' +
+                   '<td>' + (u.email || '') + '</td>' +
+                   '<td>' + roles + '</td>' +
+                   '<td>' + created + '</td>' +
+                   '<td><a href="#" class="btn-small modal-trigger" data-target="userModal" data-index="' + idx + '">Ver</a></td>' +
+                 '</tr>';
+        }).join('');
+        // Guardar en memoria y bind modal
+        window.__users = users;
+        var elems = document.querySelectorAll('.modal');
+        if (window.M && M.Modal) M.Modal.init(elems);
+        document.querySelectorAll('[data-index]').forEach(function(btn){
+          btn.addEventListener('click', function(){
+            var i = parseInt(this.getAttribute('data-index'));
+            var u = (window.__users || [])[i] || {};
+            var full = (u.name || '') + ' ' + (u.lastName || '');
+            document.getElementById('modalFullName').textContent = full.trim() || 'Detalle de usuario';
+            document.getElementById('modalEmail').textContent = u.email || '';
+            document.getElementById('modalRoles').textContent = (u.roles || []).map(function(r){ return r.name || r; }).join(', ');
+            document.getElementById('modalCreated').textContent = new Date(u.createdAt || u.created_at || Date.now()).toLocaleString();
+          });
+        });
+      })
+      .catch(() => M.toast({ html: 'No se pudo cargar usuarios' }));
+  </script>
+` }) %>
